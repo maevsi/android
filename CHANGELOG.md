@@ -1,3 +1,9 @@
+## [0.9.1](https://github.com/maevsi/android/compare/0.9.0...0.9.1) (2026-11-30)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([a626fae](https://github.com/maevsi/android/commit/a626fae178f6108b22eb8d86fad50417680d48ea))
+
 ## [0.9.0](https://github.com/maevsi/android/compare/0.8.2...0.9.0) (2026-11-27)
 
 ### Features
