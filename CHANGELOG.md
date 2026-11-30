@@ -1,3 +1,27 @@
+## [0.9.1](https://github.com/maevsi/android/compare/0.9.0...0.9.1) (2026-11-30)
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([a626fae](https://github.com/maevsi/android/commit/a626fae178f6108b22eb8d86fad50417680d48ea))
+
+## [0.9.0](https://github.com/maevsi/android/compare/0.8.2...0.9.0) (2026-11-27)
+
+### Features
+
+* **location:** ask for the permission from a link ([#92](https://github.com/maevsi/android/issues/92)) ([626c17d](https://github.com/maevsi/android/commit/626c17de812fd8939fe66253635ac00aecb44426))
+
+## [0.8.2](https://github.com/maevsi/android/compare/0.8.1...0.8.2) (2026-11-26)
+
+### Bug Fixes
+
+* **play-notes:** add notes for the location denial ([b48d366](https://github.com/maevsi/android/commit/b48d366cf626c5a435ccf656fbbdbbd983de478e))
+
+## [0.8.1](https://github.com/maevsi/android/compare/0.8.0...0.8.1) (2026-11-25)
+
+### Bug Fixes
+
+* **location:** deny instead of hanging when no prompt can show ([#91](https://github.com/maevsi/android/issues/91)) ([964ee5b](https://github.com/maevsi/android/commit/964ee5b0fadfe1dc7d311f039b2d14a2c3f16766))
+
 ## [0.8.0](https://github.com/maevsi/android/compare/0.7.0...0.8.0) (2026-11-23)
 
 ### Features
