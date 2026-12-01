@@ -1,3 +1,9 @@
+## [0.10.0](https://github.com/maevsi/android/compare/0.9.1...0.10.0) (2026-12-01)
+
+### Features
+
+* **twa:** prefer chrome as provider ([#93](https://github.com/maevsi/android/issues/93)) ([740f622](https://github.com/maevsi/android/commit/740f622e3fb21130175d93244cb39f187703d696))
+
 ## [0.9.1](https://github.com/maevsi/android/compare/0.9.0...0.9.1) (2026-11-30)
 
 ### Bug Fixes
