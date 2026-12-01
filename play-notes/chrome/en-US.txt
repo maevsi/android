@@ -1,0 +1,1 @@
+NFC tags now work even when Chrome is not your default browser.

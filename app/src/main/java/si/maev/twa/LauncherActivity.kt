@@ -1,6 +1,7 @@
 package si.maev.twa
 
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -8,6 +9,7 @@ import android.os.Bundle
 import android.widget.Button
 import androidx.browser.customtabs.CustomTabsCallback
 import androidx.browser.customtabs.CustomTabsCallback.NAVIGATION_FINISHED
+import androidx.browser.customtabs.CustomTabsService
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.google.androidbrowserhelper.trusted.QualityEnforcer
@@ -71,10 +73,19 @@ class LauncherActivity : com.google.androidbrowserhelper.trusted.LauncherActivit
     override fun createTwaLauncher(): TwaLauncher {
         return TwaLauncher(
             this,
-            null,
+            chromeIfTwaCapable(),
             SessionStore.makeSessionId(taskId),
             SharedPreferencesTokenStore(this)
         )
+    }
+
+    // Chrome is the only browser with Web NFC, which attendance tags need, while the default provider is the user's default browser, often Samsung Internet.
+    // `null` keeps that default where Chrome is missing, disabled, or too old to host a TWA.
+    private fun chromeIfTwaCapable(): String? {
+        val service = Intent(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION)
+            .addCategory(CustomTabsService.TRUSTED_WEB_ACTIVITY_CATEGORY)
+            .setPackage(CHROME_PACKAGE)
+        return CHROME_PACKAGE.takeIf { packageManager.queryIntentServices(service, 0).isNotEmpty() }
     }
 
     // mirrors the web app's `protocol_handlers`, which Chrome does not apply to a TWA
@@ -82,6 +93,7 @@ class LauncherActivity : com.google.androidbrowserhelper.trusted.LauncherActivit
         mapOf("web+vibetype" to "https://${getString(R.string.hostName)}/open?url=%s".toUri())
 
     private companion object {
+        const val CHROME_PACKAGE = "com.android.chrome"
         const val KEY_LOADED_BEFORE = "loadedBefore"
         const val PREFERENCES_NAME = "si.maev.twa.launch"
 
