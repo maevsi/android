@@ -5,7 +5,8 @@ The Play Console shows them on the [store listing](https://play.google.com/store
 
 ## What they show
 
-Seven screenshots per device and language, each a real signed-in screen of the web app in a device frame.
+Seven stylized screenshots per device and language, each a real signed-in screen of the web app in a device frame.
+Dates show no year, so the screenshots don't look dated.
 The first one leads with the brand and the claim, the others have a two-line headline.
 The last one is in dark mode, so the listing shows that the app supports it.
 
@@ -16,7 +17,7 @@ The last one is in dark mode, so the listing shows that the app supports it.
 | `03-discover.png` | What’s on nearby all in one feed / Events in deiner Nähe alles in einem Feed | Discover feed | One event |
 | `04-event-details.png` | Every detail at a glance when, where and what / Alles auf einen Blick wann, wo und was | A public event by @vibetype | Details block |
 | `05-create-event.png` | Host your own event ready in minutes / Dein eigenes Event in wenigen Minuten | Create-event form, partly filled in | Description |
-| `06-your-event.png` | Invite your guests and check them in / Lade deine Gäste ein und checke sie ein | The demo account's own event | Edit, Guests, and Check-in buttons |
+| `06-your-event.png` | Invite your guests and check them in / Lade deine Gäste ein und checke sie ein | The test account's own event | Edit, Guests, and Check-in buttons |
 | `07-poster-hunt.png` | Spotted a poster? Snap it and earn points / Plakat entdeckt? Knipsen und punkten | Poster hunting, dark mode | A pointer dragging a poster photo to "Choose from library" |
 
 The tablet set shows the same screens without lifted cards, except for the pointer and photo on `07`.
@@ -38,19 +39,19 @@ Upload them to the store listing of the matching language, in file name order.
 ## Privacy
 
 The screenshots are public.
-They may only show the demo account, its own events, and public events whose organizers would not mind.
-Never commit the demo account's credentials or type them into a shell.
-Currently `02` and `06` show the demo account's public event "Board Game Night", `06` with the account's username, and `01`, `02`, `03`, and `04` show public events.
+They may only show the store test account, its own events, and public events whose organizers would not mind.
+The test account's display name is a placeholder, as `06` shows it; never take them with a personal account.
+Never commit the test account's credentials or type them into a shell; the main developer hands them out.
+Currently `02` and `06` show the test account's public event "Board Game Night", `06` with the account's display name, and `01`, `02`, `03`, and `04` show public events.
 
 ## Replacing them
 
-The app shows the web app full screen, so the screenshots are framed from captures of the web app, signed in with the demo account: `/dashboard`, `/event` (discover), a public event page, `/event/create`, the demo account's own event, and poster hunting, in light mode and, for poster hunting, dark mode.
-The German set uses the same paths with a `/de` prefix, such as `/de/event`.
-On the create-event form, fill in name, description, start and end, and "in person", but do not submit it, or the account gets a duplicate event.
-Look at every capture before using it: no spinner, empty list, error, toast, open keyboard, or red spell-check underline.
+The app shows the web app full screen, so the screenshots are framed from captures of the web app, signed in with the test account: `/dashboard`, `/discover`, a public event page, `/event/create`, the test account's own event, and poster hunting, in light mode and, for poster hunting, dark mode.
+The German set uses the same paths with a `/de` prefix, such as `/de/discover`.
 
-Then frame them: headline in Raleway, the capture in a device frame with a 9:41 status bar, and on phones the lifted part at 1.25 times its size on the screen, in its own place.
-The layout script that made the current set is not in this repository yet.
+The scripts in [`tools/store-screenshots/`](../tools/store-screenshots) take the captures in a browser and frame them: headline in Raleway, the capture in a device frame with a 9:41 status bar, and on phones the lifted part at 1.25 times its size on the screen, in its own place.
+They make the App Store set for [maevsi/ios](https://github.com/maevsi/ios/tree/main/screenshots) as well.
+Their [README](../tools/store-screenshots/README.md) has the steps.
 
 ## Storage
 
