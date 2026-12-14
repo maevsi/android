@@ -1,1 +1,0 @@
-The app's opening screen now follows the device's light or dark theme.

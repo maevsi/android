@@ -1,1 +1,0 @@
-The start screen stays visible again until the app has loaded, instead of an empty page.

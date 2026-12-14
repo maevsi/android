@@ -37,9 +37,15 @@
             }
         ],
         [
+            "@semantic-release/exec",
+            {
+                "prepareCmd": ".github/scripts/play-notes.sh archive ${nextRelease.version}"
+            }
+        ],
+        [
             "@semantic-release/git",
             {
-                "assets": ["CHANGELOG.md", "app/build.gradle.kts"]
+                "assets": ["CHANGELOG.md", "app/build.gradle.kts", "play-notes"]
             }
         ],
         "@semantic-release/github"

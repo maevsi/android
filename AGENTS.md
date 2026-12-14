@@ -13,7 +13,7 @@ Never commit `keystore.properties`, keystores (`*.jks`, `*.keystore`), or servic
 ## Release notes
 
 A pull request whose title starts with `feat`, `fix`, or `perf` triggers a release, so it must add Google Play release notes, which CI checks.
-Add `play-notes/<slug>/de-DE.txt` and `play-notes/<slug>/en-US.txt`, where `<slug>` is the last part of the branch name.
+Add `play-notes/unreleased/<slug>/de-DE.txt` and `play-notes/unreleased/<slug>/en-US.txt`, where `<slug>` is the last part of the branch name.
 Each file holds one sentence of at most 150 characters.
 Write for people who use the app: say what they notice or can do now, without technical terms, issue numbers, or the words "fix" and "bug".
 Address readers in German with "du", like the web app does.
