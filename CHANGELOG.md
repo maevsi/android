@@ -1,3 +1,9 @@
+## [0.10.1](https://github.com/maevsi/android/compare/0.10.0...0.10.1) (2026-12-14)
+
+### Bug Fixes
+
+* **deps:** update gradle to v9.9.4 [security] ([7b4963d](https://github.com/maevsi/android/commit/7b4963dc945410c146f9ac559d13c37331ad3ad6))
+
 ## [0.10.0](https://github.com/maevsi/android/compare/0.9.1...0.10.0) (2026-12-01)
 
 ### Features
