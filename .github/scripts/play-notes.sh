@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Checks the Google Play release notes that pull requests add under play-notes/, and assembles them
-# into the files Gradle Play Publisher reads. See CONTRIBUTING.md.
+# Checks the Google Play release notes that pull requests add under play-notes/unreleased/, archives
+# them per version on release, and assembles them into the files Gradle Play Publisher reads. See
+# CONTRIBUTING.md.
 set -euo pipefail
 # ${#var} counts bytes in the C locale, which would count each umlaut twice.
 export LC_ALL=C.UTF-8
@@ -9,6 +10,8 @@ locales=(de-DE en-US)
 fragment_limit=150
 notes_limit=500
 notes_dir=app/src/main/play/release-notes
+archive_dir=play-notes
+unreleased_dir=$archive_dir/unreleased
 
 fail() {
   echo "::error::$*" >&2
@@ -41,42 +44,69 @@ check() {
 pr() {
   local list touched=() added
   # Process substitution would swallow a failing git diff, so the list goes through a variable.
-  list=$(git diff --diff-filter=d --name-only "$BASE...$HEAD" -- play-notes/ | sed 's|/[^/]*$||' | sort -u)
+  list=$(git diff --diff-filter=d --name-only "$BASE...$HEAD" -- "$unreleased_dir/" | sed 's|/[^/]*$||' | sort -u)
   [ -z "$list" ] || mapfile -t touched <<<"$list"
   [ "${#touched[@]}" -eq 0 ] || check "${touched[@]}"
   if [[ $TITLE =~ ^(feat|fix|perf)(\(.*\))?!?: ]] && [ "$SKIP" != true ] && [ "$AUTHOR" != 'renovate[bot]' ]; then
-    added=$(git diff --diff-filter=A --name-only "$BASE...$HEAD" -- play-notes/)
-    [ -n "$added" ] || fail "This pull request triggers a release, so it needs Google Play release notes in play-notes/<slug>/de-DE.txt and en-US.txt, or the no-play-notes label if users notice nothing. See CONTRIBUTING.md."
+    added=$(git diff --no-renames --diff-filter=A --name-only "$BASE...$HEAD" -- "$unreleased_dir/")
+    [ -n "$added" ] || fail "This pull request triggers a release, so it needs Google Play release notes in $unreleased_dir/<slug>/de-DE.txt and en-US.txt, or the no-play-notes label if users notice nothing. See CONTRIBUTING.md."
   fi
 }
 
-# collect FROM TO: prints the fragment directories added after tag FROM up to tag TO, oldest first.
-collect() {
-  local ref
-  for ref in "$1" "$2"; do
-    git rev-parse -q --verify "refs/tags/$ref" >/dev/null || fail "There is no tag $ref."
-  done
-  git log --reverse --diff-filter=A --name-only --format= "refs/tags/$1..refs/tags/$2" -- play-notes/ |
+# archive VERSION: merges the fragments under unreleased/ into VERSION/, one bullet per fragment in
+# the order they were added, and deletes them. A prerelease leaves them to the next release.
+archive() {
+  local list dirs=() dir locale
+  [[ $1 != *-* ]] || return 0
+  [ ! -e "$archive_dir/$1" ] || fail "$archive_dir/$1 exists already."
+  # Without --no-renames, a fragment moved within a pull request would show as renamed, not added.
+  list=$(git log --reverse --no-renames --diff-filter=A --name-only --format= -- "$unreleased_dir/" |
     sed 's|/[^/]*$||' | awk '!seen[$0]++' | while read -r dir; do
-      # A fragment deleted again before TO no longer describes the release.
+      # A fragment deleted again describes nothing.
       if [ -d "$dir" ]; then echo "$dir"; fi
-    done
+    done)
+  [ -n "$list" ] || return 0
+  mapfile -t dirs <<<"$list"
+  check "${dirs[@]}"
+  mkdir "$archive_dir/$1"
+  for locale in "${locales[@]}"; do
+    for dir in "${dirs[@]}"; do printf '• %s\n' "$(<"$dir/$locale.txt")"; done >"$archive_dir/$1/$locale.txt"
+  done
+  rm -r "${dirs[@]}"
+  # Fails when fragments that were never committed remain, which keeps them.
+  rmdir "$unreleased_dir" 2>/dev/null || true
 }
 
-# write FROM TO: writes the release notes for every locale from the fragments between the tags,
-# unless RELEASE_NOTES_DE or RELEASE_NOTES_EN replaces them. Writes nothing when there are none.
+# newer A B: succeeds when version A comes after version B.
+newer() {
+  [ "$1" != "$2" ] && [ "$(printf '%s\n' "$1" "$2" | sort -V | tail -n1)" = "$1" ]
+}
+
+# versions FROM TO: prints the archived versions after FROM up to TO, oldest first.
+versions() {
+  local dir version
+  for dir in "$archive_dir"/*/; do
+    version=${dir%/}
+    version=${version##*/}
+    if [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && newer "$version" "$1" && ! newer "$version" "$2"; then
+      echo "$version"
+    fi
+  done | sort -V
+}
+
+# write FROM TO: writes the release notes for every locale from the versions archived after FROM up
+# to TO, unless RELEASE_NOTES_DE or RELEASE_NOTES_EN replaces them. Writes nothing when there are none.
 write() {
-  local list dirs=() dir locale notes written=0
-  list=$(collect "$1" "$2")
-  [ -z "$list" ] || mapfile -t dirs <<<"$list"
-  [ "${#dirs[@]}" -eq 0 ] || check "${dirs[@]}"
+  local list versions=() version locale notes written=0
+  list=$(versions "$1" "$2")
+  [ -z "$list" ] || mapfile -t versions <<<"$list"
   for locale in "${locales[@]}"; do
     case "$locale" in
       de-DE) notes=${RELEASE_NOTES_DE:-} ;;
       en-US) notes=${RELEASE_NOTES_EN:-} ;;
     esac
-    if [ -z "$notes" ] && [ "${#dirs[@]}" -gt 0 ]; then
-      notes=$(for dir in "${dirs[@]}"; do printf '• %s\n' "$(<"$dir/$locale.txt")"; done)
+    if [ -z "$notes" ] && [ "${#versions[@]}" -gt 0 ]; then
+      notes=$(for version in "${versions[@]}"; do cat "$archive_dir/$version/$locale.txt"; done)
     fi
     [ -n "$notes" ] || continue
     [ "${#notes}" -le "$notes_limit" ] || fail "The $locale release notes hold ${#notes} characters, more than $notes_limit. Pass shorter ones to the Promote workflow."
@@ -104,10 +134,10 @@ version() {
 }
 
 case "${1:-}" in
-  check | collect | pr | version | write)
+  archive | check | pr | version | versions | write)
     command=$1
     shift
     "$command" "$@"
     ;;
-  *) fail "Usage: $0 check DIR... | collect FROM TO | pr | version TRACK | write FROM TO" ;;
+  *) fail "Usage: $0 archive VERSION | check DIR... | pr | version TRACK | versions FROM TO | write FROM TO" ;;
 esac

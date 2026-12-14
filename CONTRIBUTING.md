@@ -31,22 +31,25 @@ Every job that talks to Google Play gets a short-lived GitHub OIDC token, which 
 ### Release notes
 
 Every pull request that triggers a release, so every `feat`, `fix`, or `perf`, adds release notes for Google Play.
-They live in `play-notes/<slug>/de-DE.txt` and `play-notes/<slug>/en-US.txt`, one sentence of at most 150 characters per file, written for people who use the app.
+They live in `play-notes/unreleased/<slug>/de-DE.txt` and `play-notes/unreleased/<slug>/en-US.txt`, one sentence of at most 150 characters per file, written for people who use the app.
 The Play notes workflow fails a pull request that triggers a release without adding them, unless it carries the `no-play-notes` label or comes from Renovate.
 It also checks every fragment the pull request touches.
-The fragments stay in the repository, so they double as a history of what users were told.
+
+On release, semantic-release merges the fragments into `play-notes/<version>/de-DE.txt` and `play-notes/<version>/en-US.txt`, one bullet per fragment in the order they were added, and deletes them in the release commit.
+A prerelease leaves them for the next release.
+The version folders stay in the repository, so they double as a history of what users were told.
 
 ### Promoting a release
 
 The upload stops at the internal track, so testers there get each release first.
-After the upload, CI calls the Promote workflow, which asks Google Play which version is in production and collects the fragments added since then, one bullet each.
+After the upload, CI calls the Promote workflow, which asks Google Play which version is in production and collects the notes of every version archived since then.
 It shows the collected notes in the run's summary, so read them there before you approve the deployment to the `production` environment.
 After the approval, it promotes the latest release on the internal track to production with those notes.
-A release that adds no fragments stays on the internal track, and the next release that adds some takes it along.
+A release without notes stays on the internal track, and the next release with notes takes it along.
 A newer release cancels a promotion that still waits for approval, since its notes include the older ones.
 
 Google Play allows 500 characters per language, and the workflow fails when the collected notes exceed that.
-Then, or to promote a release without fragments, run the Promote workflow from `main` and pass your own notes, which replace the collected ones:
+Then, or to promote a release without notes, run the Promote workflow from `main` and pass your own notes, which replace the collected ones:
 
 ```sh
 gh workflow run promote.yml --repo maevsi/android --ref main \
