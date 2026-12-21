@@ -1,0 +1,1 @@
+Dark mode is now pure black, matching the new look of the app.
