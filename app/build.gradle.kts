@@ -54,7 +54,7 @@ object TwaManifest {
     val launcherName = "Vibetype" // The name shown on the Android Launcher.
     // Copies of the `--surface` tokens in maevsi/vibetype's `src/app/assets/css/vibetype.css`, update both together.
     val themeColor = "#ffffff" // The color used for the status bar.
-    val themeColorDark = "#121312" // The color used for the dark status bar.
+    val themeColorDark = "#000000" // The color used for the dark status bar.
     val navigationColor = themeColor // The color used for the navigation bar.
     val navigationColorDark = themeColorDark // The color used for the dark navbar.
     val navigationDividerColor = themeColor // The navbar divider color.
