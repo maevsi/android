@@ -1,0 +1,1 @@
+NFC-Tags lassen sich jetzt auch ohne Chrome beschreiben und prüfen.

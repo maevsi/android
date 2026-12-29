@@ -59,6 +59,8 @@
     }
   </string>
 
+  <string name="nfcCancel">Cancel</string>
+  <string name="nfcMessage">Hold your phone near the NFC tag.</string>
   <string name="offlineMessage">You\'re offline. Reconnect to the internet, then try again.</string>
   <string name="offlineRetry">Try again</string>
 </resources>
